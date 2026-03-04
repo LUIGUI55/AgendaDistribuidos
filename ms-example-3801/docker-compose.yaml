@@ -1,0 +1,55 @@
+services:
+  mongodb-users:
+    image: mongo
+    container_name: mongodb-users
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: 1234
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./mongo-users:/data/db
+  mongodb-contacts:
+    image: mongo
+    container_name: mongodb-contacts
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: 1234
+    ports:
+      - "27018:27017"
+    volumes:
+      - ./mongo-contacts:/data/db
+  ms-1:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./ms-1:/app
+    command: sh -c "npm install && npm start"
+    depends_on:
+      - mongodb-users
+    expose:
+      - "3000"
+    deploy:
+      replicas: 2
+  ms-2:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./ms-2:/app
+    command: sh -c "npm install && npm start"
+    depends_on:
+      - mongodb-contacts
+    expose:
+      - "3001"
+    deploy:
+      replicas: 2
+  nginx:
+    image: nginx
+    container_name: nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - ms-1
+      - ms-2
+    volumes:
+      - ../ngnx/ngnx.com:/etc/nginx/nginx.conf:ro

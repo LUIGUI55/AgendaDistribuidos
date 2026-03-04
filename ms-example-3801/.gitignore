@@ -1,0 +1,6 @@
+mongo/
+ms-1/package-lock.json
+ms-2/package-lock.json
+
+ms-1/node_modules/
+ms-2/node_modules/
