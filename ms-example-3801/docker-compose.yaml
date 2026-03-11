@@ -1,24 +1,40 @@
+version: '3'
 services:
-  mongodb-users:
+  mongo-node1:
     image: mongo
-    container_name: mongodb-users
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: 1234
+    container_name: mongo-node1
+    command: [ "--replSet", "rs0", "--bind_ip_all", "--port", "27017" ]
     ports:
       - "27017:27017"
     volumes:
-      - ./mongo-users:/data/db
-  mongodb-contacts:
+      - ./mongo-node1:/data/db
+
+  mongo-node2:
     image: mongo
-    container_name: mongodb-contacts
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: 1234
+    container_name: mongo-node2
+    command: [ "--replSet", "rs0", "--bind_ip_all", "--port", "27017" ]
     ports:
       - "27018:27017"
     volumes:
-      - ./mongo-contacts:/data/db
+      - ./mongo-node2:/data/db
+
+  mongo-arbiter:
+    image: mongo
+    container_name: mongo-arbiter
+    command: [ "--replSet", "rs0", "--bind_ip_all", "--port", "27017" ]
+
+  mongo-init:
+    image: mongo
+    container_name: mongo-init
+    depends_on:
+      - mongo-node1
+      - mongo-node2
+      - mongo-arbiter
+    volumes:
+      - ./scripts:/scripts
+    command: >
+      bash -c " sleep 5 && mongo --host mongo-node1:27017 /scripts/init-replica.js "
+
   ms-1:
     image: node:18
     working_dir: /app
@@ -26,7 +42,8 @@ services:
       - ./ms-1:/app
     command: sh -c "npm install && npm start"
     depends_on:
-      - mongodb-users
+      - mongo-node1
+      - mongo-init
     expose:
       - "3000"
     deploy:
@@ -38,7 +55,8 @@ services:
       - ./ms-2:/app
     command: sh -c "npm install && npm start"
     depends_on:
-      - mongodb-contacts
+      - mongo-node1
+      - mongo-init
     expose:
       - "3001"
     deploy:

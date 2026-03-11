@@ -11,7 +11,7 @@ app.use(express.json());
 app.use("/api/contacts", contactRoutes);
 
 
-mongoose.connect("mongodb://root:1234@mongodb-contacts:27017")
+mongoose.connect("mongodb://mongo-node1:27017,mongo-node2:27017/contacts_db?replicaSet=rs0")
     .then(
         () => app.listen(3001, () => console.log("servidor 2 corriendo"))
     ).catch(

@@ -14,7 +14,7 @@ app.use("/api/users", rutasUsuario);
 app.get("/", (req, res) => res.json({ message: "Hola mundo" }));
 
 
-mongoose.connect("mongodb://root:1234@mongodb-users:27017")
+mongoose.connect("mongodb://mongo-node1:27017,mongo-node2:27017/users_db?replicaSet=rs0")
     .then(() => {
         app.listen(3000, () => console.log("servidor1 corriendo"))
     }).catch((err) => {
